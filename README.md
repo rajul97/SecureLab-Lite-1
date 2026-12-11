@@ -8,7 +8,7 @@ A three-VM isolated lab in VMware Workstation 17 Pro: find a real misconfigurati
 ![Kali](https://img.shields.io/badge/Kali_Linux-2025.3-557C94?style=flat-square&logo=kalilinux&logoColor=white)
 ![Nmap](https://img.shields.io/badge/Nmap-7.94-0E83CD?style=flat-square)
 
-Full report: [`report.pdf.pdf`](report.pdf.pdf) (8 pages)
+Full report: [`report.pdf`](report.pdf) (8 pages)
 
 ---
 
@@ -80,6 +80,17 @@ nmap -p 22 --script ssh-auth-methods 192.168.56.10
 ```
 
 Password authentication is gone: an attacker now needs the private key, not a guessable password.
+
+## Screenshots
+
+<p align="center">
+  <img src="screenshot_vm_running.png.png" width="48%" alt="Lab virtual machines running in VMware Workstation">
+  <img src="screenshot_nmap.png.png" width="48%" alt="Nmap scan of port 22 from the Kali VM">
+</p>
+<p align="center">
+  <img src="screenshot_ssh_hardening.png.png" width="48%" alt="sshd_config on Ubuntu showing PermitRootLogin no, AllowUsers student and PasswordAuthentication no">
+  <img src="screenshot_windows_hardening.png.png" width="48%" alt="Windows 10 hardening settings">
+</p>
 
 ## Outcomes
 
