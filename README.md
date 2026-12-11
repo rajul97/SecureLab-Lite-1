@@ -1,60 +1,102 @@
-# SecureLab Lite – Cybersecurity Project
+# SecureLab Lite: Vulnerability Discovery and OS Hardening Lab
 
-**Submitted by:** Rajul Gupta  
-**Student ID:** 20550  
-**Email:** rajulgupta97@gmail.com  
-**Phone:** +91 9179870896  
-**Date:** 08 November 2025
+**A three-VM isolated lab in VMware Workstation 17 Pro: find a real misconfiguration with Nmap, harden Ubuntu and Windows 10, then prove the fix with a re-scan.**
 
----
+![VMware](https://img.shields.io/badge/VMware-Workstation_17_Pro-607078?style=flat-square&logo=vmware&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04_LTS-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows_10-Enterprise-0078D6?style=flat-square&logo=windows&logoColor=white)
+![Kali](https://img.shields.io/badge/Kali_Linux-2025.3-557C94?style=flat-square&logo=kalilinux&logoColor=white)
+![Nmap](https://img.shields.io/badge/Nmap-7.94-0E83CD?style=flat-square)
 
-## Project Overview
-
-This project demonstrates the **construction of a secure virtual lab** using **VMware Workstation 17 Pro**, consisting of:
-
-- **Ubuntu Server 22.04 LTS** (Target)  
-- **Windows 10 Enterprise Evaluation** (Target)  
-- **Kali Linux 2025.3** (Attacker Platform)
-
-The lab was used to:
-1. Create **non-administrative users**
-2. Perform **network discovery** using `nmap`
-3. Identify **SSH vulnerability**
-4. Apply **OS hardening**
-5. **Verify fix** with re-scan
-6. Document with **report + demo**
+📄 **Full report:** [`report.pdf.pdf`](report.pdf.pdf) (8 pages)
 
 ---
 
-## Lab Environment
+## The workflow
 
-| Component | Specification |
-|---------|---------------|
-| **Hypervisor** | VMware Workstation 17 Pro |
-| **Host OS** | Windows 11 Pro |
-| **Network** | Host-Only (`192.168.56.0/24`) |
-| **VMs** | Ubuntu (`192.168.56.10`) <br> Windows (`192.168.56.11`) <br> Kali (`192.168.56.100`) |
+```
+ 1. Build        2. Discover        3. Assess              4. Harden               5. Verify
+ 3 VMs on a  ─►  Nmap -sV -T4   ─►  SSH accepts       ─►  sshd_config: keys   ─►  ssh-auth-methods
+ host-only       ports 22, 3389     passwords (HIGH)       only; RDP limited;      → "publickey" only
+ network                                                   guest disabled
+```
+
+## Lab environment
+
+| VM | OS | IP | RAM | Role |
+|---|---|---|---|---|
+| Ubuntu-SecureLab | Ubuntu Server 22.04 LTS | 192.168.56.10 | 2 GB | Linux target |
+| Win10-SecureLab | Windows 10 Enterprise (evaluation) | 192.168.56.11 | 4 GB | Windows target |
+| Kali-Attacker | Kali Linux 2025.3 | 192.168.56.100 | 4 GB | Attacker |
+
+Host-only network `192.168.56.0/24`, DHCP disabled, static IPs (netplan on Ubuntu), no route to the internet.
+
+## 1. Baseline: least privilege
+
+- **Ubuntu:** non-admin user `student` with restricted sudo; static IP via netplan
+- **Windows 10:** non-admin `student` account, built-in Guest disabled, RDP limited to `student`
+
+## 2. Discovery and finding
+
+```bash
+nmap -sV -T4 -p 22,3389 192.168.56.10-11
+```
+
+| Host | Service | Version |
+|---|---|---|
+| 192.168.56.10 | 22/tcp SSH | OpenSSH 8.9p1 |
+| 192.168.56.11 | 3389/tcp RDP | Microsoft Terminal Services |
+
+**Finding (High):** SSH on Ubuntu accepted password authentication, exposing it to brute force and credential stuffing ([MITRE T1110](https://attack.mitre.org/techniques/T1110/)).
+
+```bash
+nmap -p 22 --script ssh-auth-methods 192.168.56.10
+#  Supported authentication methods: publickey, password
+```
+
+## 3. Hardening
+
+`/etc/ssh/sshd_config`
+
+```
+PermitRootLogin no
+AllowUsers student
+PasswordAuthentication no
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+```
+
+```bash
+sudo sshd -t && sudo systemctl restart ssh
+```
+
+Windows: RDP restricted to `student`, Guest account disabled, and a firewall rule allowing RDP only from 192.168.56.100.
+
+## 4. Verification
+
+```bash
+nmap -p 22 --script ssh-auth-methods 192.168.56.10
+#  Supported authentication methods: publickey
+```
+
+Password authentication is gone: an attacker now needs the private key, not a guessable password.
+
+## Outcomes
+
+- ✅ SSH password authentication removed; key-only login enforced
+- ✅ Root SSH login blocked; SSH limited to one named user
+- ✅ RDP limited to an authorised non-admin user and a single source IP
+- ✅ Guest account disabled
+- ✅ Every change verified by a repeatable scan, not just by reading the config
+
+## Skills demonstrated
+
+Virtual lab design · network isolation · Nmap service discovery and NSE scripts · risk rating · Linux SSH hardening · Windows access control · evidence-based verification · technical report writing
+
+## Next steps
+
+Add `fail2ban`, run a CIS Benchmark scan (Lynis on Ubuntu, CIS-CAT on Windows), and forward auth logs to a SIEM, as in my [Home SOC Lab](https://github.com/rajul97/home-soc-lab).
 
 ---
 
-## Key Configurations
-
-### Ubuntu Server
-- Non-admin user: `student`
-- Static IP: `192.168.56.10`
-- SSH Hardening:
-  - `PermitRootLogin no`
-  - `AllowUsers student`
-  - `PasswordAuthentication no`
-
-### Windows 10
-- Non-admin user: `student`
-- Guest account disabled
-- RDP access restricted to `student` only
-
-### Kali Linux
-- Used for Nmap scanning
-- Commands:
-  ```bash
-  nmap -p 22 192.168.56.10
-  nmap -p 22 --script ssh-auth-methods 192.168.56.10
+**[Rajul Gupta](https://github.com/rajul97)** · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
