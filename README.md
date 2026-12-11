@@ -110,4 +110,4 @@ Add `fail2ban`, run a CIS Benchmark scan (Lynis on Ubuntu, CIS-CAT on Windows), 
 
 ---
 
-[Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
+[Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajulgupta-cybersecurity/)
