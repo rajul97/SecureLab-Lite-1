@@ -1,6 +1,6 @@
-# SecureLab Lite: Vulnerability Discovery and OS Hardening Lab
+# SecureLab Lite: vulnerability discovery and OS hardening lab
 
-**A three-VM isolated lab in VMware Workstation 17 Pro: find a real misconfiguration with Nmap, harden Ubuntu and Windows 10, then prove the fix with a re-scan.**
+A three-VM isolated lab in VMware Workstation 17 Pro: find a real misconfiguration with Nmap, harden Ubuntu and Windows 10, then prove the fix with a re-scan.
 
 ![VMware](https://img.shields.io/badge/VMware-Workstation_17_Pro-607078?style=flat-square&logo=vmware&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04_LTS-E95420?style=flat-square&logo=ubuntu&logoColor=white)
@@ -8,7 +8,7 @@
 ![Kali](https://img.shields.io/badge/Kali_Linux-2025.3-557C94?style=flat-square&logo=kalilinux&logoColor=white)
 ![Nmap](https://img.shields.io/badge/Nmap-7.94-0E83CD?style=flat-square)
 
-📄 **Full report:** [`report.pdf`](report.pdf) (8 pages)
+Full report: [`report.pdf.pdf`](report.pdf.pdf) (8 pages)
 
 ---
 
@@ -33,8 +33,8 @@ Host-only network `192.168.56.0/24`, DHCP disabled, static IPs (netplan on Ubunt
 
 ## 1. Baseline: least privilege
 
-- **Ubuntu:** non-admin user `student` with restricted sudo; static IP via netplan
-- **Windows 10:** non-admin `student` account, built-in Guest disabled, RDP limited to `student`
+- Ubuntu: non-admin user `student` with restricted sudo; static IP via netplan
+- Windows 10: non-admin `student` account, built-in Guest disabled, RDP limited to `student`
 
 ## 2. Discovery and finding
 
@@ -47,7 +47,7 @@ nmap -sV -T4 -p 22,3389 192.168.56.10-11
 | 192.168.56.10 | 22/tcp SSH | OpenSSH 8.9p1 |
 | 192.168.56.11 | 3389/tcp RDP | Microsoft Terminal Services |
 
-**Finding (High):** SSH on Ubuntu accepted password authentication, exposing it to brute force and credential stuffing ([MITRE T1110](https://attack.mitre.org/techniques/T1110/)).
+Finding (High): SSH on Ubuntu accepted password authentication, exposing it to brute force and credential stuffing ([MITRE T1110](https://attack.mitre.org/techniques/T1110/)).
 
 ```bash
 nmap -p 22 --script ssh-auth-methods 192.168.56.10
@@ -83,11 +83,11 @@ Password authentication is gone: an attacker now needs the private key, not a gu
 
 ## Outcomes
 
-- ✅ SSH password authentication removed; key-only login enforced
-- ✅ Root SSH login blocked; SSH limited to one named user
-- ✅ RDP limited to an authorised non-admin user and a single source IP
-- ✅ Guest account disabled
-- ✅ Every change verified by a repeatable scan, not just by reading the config
+- SSH password authentication removed; key-only login enforced
+- Root SSH login blocked; SSH limited to one named user
+- RDP limited to an authorised non-admin user and a single source IP
+- Guest account disabled
+- Every change verified by a repeatable scan, not just by reading the config
 
 ## Skills demonstrated
 
@@ -99,4 +99,4 @@ Add `fail2ban`, run a CIS Benchmark scan (Lynis on Ubuntu, CIS-CAT on Windows), 
 
 ---
 
-**[Rajul Gupta](https://github.com/rajul97)** · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
+[Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
