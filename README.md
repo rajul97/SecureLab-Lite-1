@@ -8,7 +8,7 @@
 ![Kali](https://img.shields.io/badge/Kali_Linux-2025.3-557C94?style=flat-square&logo=kalilinux&logoColor=white)
 ![Nmap](https://img.shields.io/badge/Nmap-7.94-0E83CD?style=flat-square)
 
-📄 **Full report:** [`report.pdf.pdf`](report.pdf.pdf) (8 pages)
+📄 **Full report:** [`report.pdf`](report.pdf) (8 pages)
 
 ---
 
