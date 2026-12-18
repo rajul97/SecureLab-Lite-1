@@ -1,6 +1,6 @@
 # SecureLab Lite: vulnerability discovery and OS hardening lab
 
-A three-VM isolated lab in VMware Workstation 17 Pro: find a real misconfiguration with Nmap, harden Ubuntu and Windows 10, then prove the fix with a re-scan.
+I built a small isolated lab with three VMs in VMware Workstation 17 Pro. I used Nmap to find a real misconfiguration, hardened Ubuntu and Windows 10, and then scanned again to confirm the fix worked.
 
 ![VMware](https://img.shields.io/badge/VMware-Workstation_17_Pro-607078?style=flat-square&logo=vmware&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04_LTS-E95420?style=flat-square&logo=ubuntu&logoColor=white)
@@ -12,14 +12,13 @@ Full report: [`report.pdf`](report.pdf) (8 pages)
 
 ---
 
-## The workflow
+## Workflow
 
-```
- 1. Build        2. Discover        3. Assess              4. Harden               5. Verify
- 3 VMs on a  ─►  Nmap -sV -T4   ─►  SSH accepts       ─►  sshd_config: keys   ─►  ssh-auth-methods
- host-only       ports 22, 3389     passwords (HIGH)       only; RDP limited;      → "publickey" only
- network                                                   guest disabled
-```
+1. **Build** – 3 VMs on a host-only network
+2. **Discover** – `nmap -sV -T4` found ports 22 and 3389 open
+3. **Assess** – SSH accepted password logins (rated High)
+4. **Harden** – SSH set to key-only login, RDP restricted, Guest account disabled
+5. **Verify** – `ssh-auth-methods` now shows only `publickey`
 
 ## Lab environment
 
@@ -29,12 +28,12 @@ Full report: [`report.pdf`](report.pdf) (8 pages)
 | Win10-SecureLab | Windows 10 Enterprise (evaluation) | 192.168.56.11 | 4 GB | Windows target |
 | Kali-Attacker | Kali Linux 2025.3 | 192.168.56.100 | 4 GB | Attacker |
 
-Host-only network `192.168.56.0/24`, DHCP disabled, static IPs (netplan on Ubuntu), no route to the internet.
+The VMs sit on a host-only network (`192.168.56.0/24`) with DHCP turned off and static IPs (set with netplan on Ubuntu). There is no route to the internet.
 
-## 1. Baseline: least privilege
+## 1. Baseline setup (least privilege)
 
-- Ubuntu: non-admin user `student` with restricted sudo; static IP via netplan
-- Windows 10: non-admin `student` account, built-in Guest disabled, RDP limited to `student`
+- **Ubuntu:** a non-admin user called `student` with limited sudo rights, and a static IP set with netplan
+- **Windows 10:** a non-admin `student` account, the built-in Guest account turned off, and RDP access limited to `student`
 
 ## 2. Discovery and finding
 
@@ -47,7 +46,7 @@ nmap -sV -T4 -p 22,3389 192.168.56.10-11
 | 192.168.56.10 | 22/tcp SSH | OpenSSH 8.9p1 |
 | 192.168.56.11 | 3389/tcp RDP | Microsoft Terminal Services |
 
-Finding (High): SSH on Ubuntu accepted password authentication, exposing it to brute force and credential stuffing ([MITRE T1110](https://attack.mitre.org/techniques/T1110/)).
+**Finding (High):** SSH on the Ubuntu VM allowed password logins. This leaves it open to brute-force and credential-stuffing attacks ([MITRE T1110](https://attack.mitre.org/techniques/T1110/)).
 
 ```bash
 nmap -p 22 --script ssh-auth-methods 192.168.56.10
@@ -56,7 +55,7 @@ nmap -p 22 --script ssh-auth-methods 192.168.56.10
 
 ## 3. Hardening
 
-`/etc/ssh/sshd_config`
+Changes made in `/etc/ssh/sshd_config`:
 
 ```
 PermitRootLogin no
@@ -70,7 +69,7 @@ KbdInteractiveAuthentication no
 sudo sshd -t && sudo systemctl restart ssh
 ```
 
-Windows: RDP restricted to `student`, Guest account disabled, and a firewall rule allowing RDP only from 192.168.56.100.
+On Windows, I limited RDP to the `student` account, turned off the Guest account, and added a firewall rule so RDP only accepts connections from 192.168.56.100.
 
 ## 4. Verification
 
@@ -79,7 +78,7 @@ nmap -p 22 --script ssh-auth-methods 192.168.56.10
 #  Supported authentication methods: publickey
 ```
 
-Password authentication is gone: an attacker now needs the private key, not a guessable password.
+Password login is now disabled. To get in, an attacker would need the private key, not just a guessed password.
 
 ## Screenshots
 
@@ -92,21 +91,23 @@ Password authentication is gone: an attacker now needs the private key, not a gu
   <img src="screenshot_windows_hardening.png.png" width="48%" alt="Windows 10 hardening settings">
 </p>
 
-## Outcomes
+## Results
 
-- SSH password authentication removed; key-only login enforced
-- Root SSH login blocked; SSH limited to one named user
-- RDP limited to an authorised non-admin user and a single source IP
+- SSH password login removed, so only key-based login works
+- Root login over SSH blocked, and SSH limited to one user
+- RDP limited to one non-admin user and one source IP
 - Guest account disabled
-- Every change verified by a repeatable scan, not just by reading the config
+- Each change was checked with a re-scan, not only by reading the config file
 
-## Skills demonstrated
+## Skills used
 
-Virtual lab design · network isolation · Nmap service discovery and NSE scripts · risk rating · Linux SSH hardening · Windows access control · evidence-based verification · technical report writing
+Virtual lab design, network isolation, Nmap service discovery and NSE scripts, risk rating, Linux SSH hardening, Windows access control, evidence-based verification, and technical report writing.
 
 ## Next steps
 
-Add `fail2ban`, run a CIS Benchmark scan (Lynis on Ubuntu, CIS-CAT on Windows), and forward auth logs to a SIEM, as in my [Home SOC Lab](https://github.com/rajul97/home-soc-lab).
+- Add `fail2ban`
+- Run a CIS Benchmark scan (Lynis on Ubuntu, CIS-CAT on Windows)
+- Send auth logs to a SIEM, like in my [Home SOC Lab](https://github.com/rajul97/home-soc-lab)
 
 ---
 
